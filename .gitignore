@@ -1,0 +1,5 @@
+build/
+*.o
+*.exe
+test_door_fsm
+.vscode/
