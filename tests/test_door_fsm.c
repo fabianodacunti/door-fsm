@@ -94,10 +94,32 @@ static void test_closed_limit_ends_closing(void)
     CHECK(CALLS_MATCH("platform_stop_motor"));
 }
 
+static void test_obstacle_reverses_in_order(void)
+{
+    door_controller_t door = door_in(door_state_closing);
+
+    CHECK(door_dispatch(&door, door_event_obstacle_detected) == door_result_transitioned);
+    CHECK(door.state == door_state_opening);
+    /* exit of CLOSING, transition action, entry of OPENING */
+    CHECK(CALLS_MATCH("platform_stop_motor",
+                      "platform_signal_obstacle",
+                      "platform_start_opening"));
+}
+
+static void test_open_command_while_closing_reverses(void)
+{
+    door_controller_t door = door_in(door_state_closing);
+
+    CHECK(door_dispatch(&door, door_event_open_command) == door_result_transitioned);
+    CHECK(door.state == door_state_opening);
+    CHECK(CALLS_MATCH("platform_stop_motor", "platform_start_opening"));
+}
+
 static void test_irrelevant_events_are_ignored(void)
 {
     door_controller_t door = door_in(door_state_closed);
     CHECK(door_dispatch(&door, door_event_close_command) == door_result_ignored);
+    CHECK(door_dispatch(&door, door_event_obstacle_detected) == door_result_ignored);
     CHECK(door.state == door_state_closed);
 
     CHECK(fake_call_count() == 0);
@@ -122,6 +144,8 @@ int main(void)
         { "closes with the passage clear",           test_close_with_passage_clear },
         { "guard blocks closing with an obstacle",   test_close_blocked_by_guard },
         { "CLOSED_LIMIT ends closing",               test_closed_limit_ends_closing },
+        { "obstacle reverses in the right order",    test_obstacle_reverses_in_order },
+        { "OPEN_COMMAND while closing reverses",     test_open_command_while_closing_reverses },
         { "irrelevant events are ignored",           test_irrelevant_events_are_ignored },
         { "invalid arguments and state",             test_invalid_arguments },
     };

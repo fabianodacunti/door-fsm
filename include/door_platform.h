@@ -21,4 +21,7 @@ void platform_start_closing(void);
 /** Stops the motor. */
 void platform_stop_motor(void);
 
+/** Signals that an obstacle reversed the door. */
+void platform_signal_obstacle(void);
+
 #endif /* DOOR_PLATFORM_H */

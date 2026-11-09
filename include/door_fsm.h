@@ -31,7 +31,8 @@ typedef enum
     door_event_open_command,       /**< Request to open. */
     door_event_open_limit,         /**< Open limit switch reached. */
     door_event_close_command,      /**< Request to close. */
-    door_event_closed_limit        /**< Closed limit switch reached. */
+    door_event_closed_limit,       /**< Closed limit switch reached. */
+    door_event_obstacle_detected   /**< Obstacle detected in the passage. */
 } door_event_t;
 
 /** Result of door_dispatch(). */

@@ -55,3 +55,4 @@ int fake_calls_match(const char *const expected[], int count)
 void platform_start_opening(void)       { record("platform_start_opening"); }
 void platform_start_closing(void)       { record("platform_start_closing"); }
 void platform_stop_motor(void)          { record("platform_stop_motor"); }
+void platform_signal_obstacle(void)     { record("platform_signal_obstacle"); }

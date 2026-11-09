@@ -17,6 +17,7 @@
 typedef enum
 {
     door_action_none,
+    door_action_signal_obstacle,
 } door_action_t;
 
 static void door_entry(door_state_t state)
@@ -56,6 +57,10 @@ static void door_run_action(door_action_t action)
 {
     switch (action)
     {
+        case door_action_signal_obstacle:
+            platform_signal_obstacle();
+            break;
+
         case door_action_none:
             break;
     }
@@ -119,6 +124,14 @@ door_result_t door_dispatch(door_controller_t *door, door_event_t event)
             if (event == door_event_closed_limit)
             {
                 return door_transition(door, door_state_closed, door_action_none);
+            }
+            if (event == door_event_obstacle_detected)
+            {
+                return door_transition(door, door_state_opening, door_action_signal_obstacle);
+            }
+            if (event == door_event_open_command)
+            {
+                return door_transition(door, door_state_opening, door_action_none);
             }
             break;
 
