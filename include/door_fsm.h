@@ -22,7 +22,8 @@ typedef enum
     door_state_closed,   /**< Closed; initial state. */
     door_state_opening,  /**< Motor opening the door. */
     door_state_open,     /**< Open. */
-    door_state_closing   /**< Motor closing the door. */
+    door_state_closing,  /**< Motor closing the door. */
+    door_state_fault     /**< Motor disabled after a fault. */
 } door_state_t;
 
 /** Events of the door. */
@@ -32,7 +33,10 @@ typedef enum
     door_event_open_limit,         /**< Open limit switch reached. */
     door_event_close_command,      /**< Request to close. */
     door_event_closed_limit,       /**< Closed limit switch reached. */
-    door_event_obstacle_detected   /**< Obstacle detected in the passage. */
+    door_event_obstacle_detected,  /**< Obstacle detected in the passage. */
+    door_event_motor_fault,        /**< Motor fault. */
+    door_event_motion_timeout,     /**< The motion took too long. */
+    door_event_reset               /**< Request to leave the fault state. */
 } door_event_t;
 
 /** Result of door_dispatch(). */
@@ -49,6 +53,7 @@ typedef struct
 {
     door_state_t state;  /**< Current state. */
     bool passage_clear;  /**< Set by the application: the passage is clear (safety sensor level). */
+    bool fault_cleared;  /**< Set by the application: the cause of the fault was removed. */
 } door_controller_t;
 
 /**

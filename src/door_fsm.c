@@ -18,6 +18,7 @@ typedef enum
 {
     door_action_none,
     door_action_signal_obstacle,
+    door_action_clear_fault
 } door_action_t;
 
 static void door_entry(door_state_t state)
@@ -26,10 +27,17 @@ static void door_entry(door_state_t state)
     {
         case door_state_opening:
             platform_start_opening();
+            platform_start_motion_timer();
             break;
 
         case door_state_closing:
             platform_start_closing();
+            platform_start_motion_timer();
+            break;
+
+        case door_state_fault:
+            platform_disable_motor();
+            platform_indicate_fault();
             break;
 
         case door_state_closed:
@@ -45,10 +53,12 @@ static void door_exit(door_state_t state)
         case door_state_opening:
         case door_state_closing:
             platform_stop_motor();
+            platform_cancel_motion_timer();
             break;
 
         case door_state_closed:
         case door_state_open:
+        case door_state_fault:
             break;
     }
 }
@@ -59,6 +69,10 @@ static void door_run_action(door_action_t action)
     {
         case door_action_signal_obstacle:
             platform_signal_obstacle();
+            break;
+
+        case door_action_clear_fault:
+            platform_clear_fault();
             break;
 
         case door_action_none:
@@ -88,6 +102,7 @@ void door_init(door_controller_t *door)
 
     door->state = door_state_closed;
     door->passage_clear = false;
+    door->fault_cleared = false;
 }
 
 door_result_t door_dispatch(door_controller_t *door, door_event_t event)
@@ -111,6 +126,10 @@ door_result_t door_dispatch(door_controller_t *door, door_event_t event)
             {
                 return door_transition(door, door_state_open, door_action_none);
             }
+            if (event == door_event_motor_fault || event == door_event_motion_timeout)
+            {
+                return door_transition(door, door_state_fault, door_action_none);
+            }
             break;
 
         case door_state_open:
@@ -132,6 +151,17 @@ door_result_t door_dispatch(door_controller_t *door, door_event_t event)
             if (event == door_event_open_command)
             {
                 return door_transition(door, door_state_opening, door_action_none);
+            }
+            if (event == door_event_motor_fault || event == door_event_motion_timeout)
+            {
+                return door_transition(door, door_state_fault, door_action_none);
+            }
+            break;
+
+        case door_state_fault:
+            if (event == door_event_reset && door->fault_cleared)
+            {
+                return door_transition(door, door_state_opening, door_action_clear_fault);
             }
             break;
 

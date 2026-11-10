@@ -55,4 +55,9 @@ int fake_calls_match(const char *const expected[], int count)
 void platform_start_opening(void)       { record("platform_start_opening"); }
 void platform_start_closing(void)       { record("platform_start_closing"); }
 void platform_stop_motor(void)          { record("platform_stop_motor"); }
+void platform_disable_motor(void)       { record("platform_disable_motor"); }
+void platform_start_motion_timer(void)  { record("platform_start_motion_timer"); }
+void platform_cancel_motion_timer(void) { record("platform_cancel_motion_timer"); }
+void platform_indicate_fault(void)      { record("platform_indicate_fault"); }
 void platform_signal_obstacle(void)     { record("platform_signal_obstacle"); }
+void platform_clear_fault(void)         { record("platform_clear_fault"); }
