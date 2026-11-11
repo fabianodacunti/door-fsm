@@ -3,7 +3,7 @@
  * @brief Tests of the automatic door state machine, run on a PC.
  *
  * @details No external dependencies: each CHECK stops the test and reports
- * the line that failed.
+ * the line that failed. The same tests run against both implementations.
  *
  * @author Fabiano D'Acunti
  */

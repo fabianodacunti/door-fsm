@@ -2,7 +2,9 @@
  * @file door_fsm.h
  * @brief Public API of the automatic door state machine.
  *
- * @details The API is implemented with `switch-case` in src/door_fsm.c.
+ * @details The same API is implemented twice: with `switch-case`
+ * (src/door_fsm.c) and with transition tables (src/door_fsm_table.c). Both
+ * pass the same tests.
  *
  * The machine reaches the hardware only through the operations declared in
  * door_platform.h. The application keeps the context flags of
